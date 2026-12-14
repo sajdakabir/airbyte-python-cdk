@@ -69,6 +69,7 @@ class CompositeErrorHandler(ErrorHandler):
             if matched_error_resolution.response_action in [
                 ResponseAction.SUCCESS,
                 ResponseAction.RETRY,
+                ResponseAction.REFRESH_TOKEN_THEN_RETRY,
                 ResponseAction.IGNORE,
                 ResponseAction.RESET_PAGINATION,
                 ResponseAction.REDUCE_PAGE_SIZE,

@@ -235,6 +235,26 @@ def test_error_handler_compatibility_multiple_filters(test_name, status_code, ex
     assert actual_action_single_filters == expected_action
 
 
+def test_token_refresh_filter_takes_precedence_over_default_unauthorized_failure():
+    refresh_filter = HttpResponseFilter(
+        action=ResponseAction.REFRESH_TOKEN_THEN_RETRY,
+        predicate="{{ response.get('code') == 124 }}",
+        config={},
+        parameters={},
+    )
+    handler = CompositeErrorHandler(
+        error_handlers=[
+            DefaultErrorHandler(response_filters=[refresh_filter], config={}, parameters={}),
+            DefaultErrorHandler(config={}, parameters={}),
+        ],
+        parameters={},
+    )
+
+    resolution = handler.interpret_response(create_response(401, json_body={"code": 124}))
+
+    assert resolution.response_action == ResponseAction.REFRESH_TOKEN_THEN_RETRY
+
+
 def create_response(status_code: int, headers=None, json_body=None):
     url = "https://airbyte.io"
 
